@@ -82,7 +82,19 @@ land_mask <- ifel(mndwi > water_threshold, NA, 1)
 
 img_clipped <- mask(composite, land_mask)
 
-# --- 7. K-MEANS CLASSIFICATION ---
+# --- 7. DISPLAY THE COMPOSITE (FALSE COLOUR: NIR / SWIR1 / Red) ---
+composite_title <- "Sentinel-2 False-Colour Composite (NIR-SWIR1-Red): Eyre (Air) Bird Observatory (1km)"
+
+plotRGB(img_clipped, r = "NIR", g = "SWIR1", b = "Red", stretch = "lin", main = composite_title)
+
+composite_png <- "Sentinel-2-airbird-composite.png"
+png(filename = composite_png, width = 6, height = 6, units = "in", res = 300)
+plotRGB(img_clipped, r = "NIR", g = "SWIR1", b = "Red", stretch = "lin", main = composite_title)
+dev.off()
+
+print(paste("Saved composite image to", composite_png))
+
+# --- 8. K-MEANS CLASSIFICATION ---
 # Convert to dataframe, keeping cell numbers, dropping NAs (ocean + outside the 1km circle)
 img_df <- as.data.frame(img_clipped, cells = TRUE, na.rm = TRUE)
 
@@ -97,7 +109,7 @@ km_raster[img_df$cell] <- k_results$cluster
 
 print("kmeans completed.")
 
-# --- 8. PLOT RESULTS WITH GGPLOT2 ---
+# --- 9. PLOT RESULTS WITH GGPLOT2 ---
 num_clusters <- 6
 
 km_df <- as.data.frame(km_raster, xy = TRUE, na.rm = TRUE)
